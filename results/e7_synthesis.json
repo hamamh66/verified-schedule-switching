@@ -1,0 +1,154 @@
+{
+ "color": {
+  "d_ref": 3,
+  "T_ref": 41.0,
+  "rows": {
+   "1.0": {
+    "sublayers": [
+     1,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "duration": 53.0,
+    "n_Eplus": 9,
+    "opportunities_left": 0,
+    "fault_distance": 3,
+    "verified": true
+   },
+   "1.5": {
+    "sublayers": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "duration": 59.0,
+    "n_Eplus": 27,
+    "opportunities_left": 0,
+    "fault_distance": 3,
+    "verified": true
+   },
+   "2.0": {
+    "sublayers": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     4
+    ],
+    "duration": 83.0,
+    "n_Eplus": 81,
+    "opportunities_left": 0,
+    "fault_distance": 3,
+    "verified": true
+   },
+   "2.5": {
+    "sublayers": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "duration": 95.0,
+    "n_Eplus": 99,
+    "opportunities_left": 0,
+    "fault_distance": 3,
+    "verified": true
+   },
+   "3.0": {
+    "sublayers": [
+     4,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "duration": 110.0,
+    "n_Eplus": 135,
+    "opportunities_left": 0,
+    "fault_distance": 3,
+    "verified": true
+   }
+  }
+ },
+ "surface": {
+  "d_ref": 5,
+  "T_ref": 38.0,
+  "rows": {
+   "1.0": {
+    "sublayers": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "duration": 38.0,
+    "n_Eplus": 0,
+    "opportunities_left": 0,
+    "fault_distance": 5,
+    "verified": true
+   },
+   "1.5": {
+    "sublayers": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "duration": 56.0,
+    "n_Eplus": 72,
+    "opportunities_left": 0,
+    "fault_distance": 5,
+    "verified": true
+   },
+   "2.0": {
+    "sublayers": [
+     3,
+     3,
+     4,
+     4
+    ],
+    "duration": 68.0,
+    "n_Eplus": 144,
+    "opportunities_left": 0,
+    "fault_distance": 5,
+    "verified": true
+   },
+   "2.5": {
+    "sublayers": [
+     3,
+     3,
+     4,
+     4
+    ],
+    "duration": 68.0,
+    "n_Eplus": 144,
+    "opportunities_left": 0,
+    "fault_distance": 5,
+    "verified": true
+   },
+   "3.0": {
+    "sublayers": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "duration": 74.0,
+    "n_Eplus": 206,
+    "opportunities_left": 0,
+    "fault_distance": 5,
+    "verified": true
+   }
+  }
+ }
+}

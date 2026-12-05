@@ -221,6 +221,27 @@ def model_y(mechs, features, num_det):
     return par @ lam
 
 
+def parity_gram(mechs, features, num_det):
+    """G_uv = sum_j lambda_j (u.x_j)(v.x_j). Then y_u = G_uu and, exactly,
+    Cov(chi_u, chi_v) = m_u m_v (exp(4 G_uv) - 1) with m_u = exp(-2 y_u)."""
+    import scipy.sparse as sp
+    U = parity_matrix(features, num_det).astype(np.int32)
+    rows, cols = [], []
+    for j, (_, d) in enumerate(mechs):
+        for x in d:
+            rows.append(x); cols.append(j)
+    X = sp.csr_matrix((np.ones(len(rows), dtype=np.int32), (rows, cols)), shape=(num_det, len(mechs)))
+    par = ((U @ X).toarray() % 2).astype(float)
+    lam = np.array([-0.5 * math.log(1 - 2 * min(p, 0.499999)) for p, _ in mechs])
+    return (par * lam) @ par.T
+
+
+def feature_covariance(mechs, features, num_det, shots):
+    """Delta-method covariance of the transformed features y_hat for `shots` trajectories:
+    Cov(y_hat_u, y_hat_v) = (exp(4 G_uv) - 1) / (4 shots)."""
+    return (np.exp(4 * parity_gram(mechs, features, num_det)) - 1) / (4 * shots)
+
+
 def empirical_y(det_samples, features):
     """y_hat_u = -1/2 ln mean(chi_u); returns y_hat and the delta-method variance."""
     S = det_samples.astype(np.int8)

@@ -18,12 +18,12 @@ ax.text(12, 26, r"$E_c$", ha="center", va="center"); ax.text(12, 32.5, r"$E^{+}$
 ax.text(1, 11, "verify against $E^{+}$;\nestimate over $\\mathcal{U}$;\nomissions outside $\\mathcal{U}$\nare seen only by the residual", fontsize=6.5, va="top")
 ax.text(27, 43.5, "(b) Two layers and the closed loop", weight="bold")
 boxes = [
- (36, 33, "Candidate units\nretiming, selective\nserialization, sham", "#eeeeee"),
- (56, 33, "Verification\nfault distance with\nevents of $E^{+}$ (Sec. 3.3)", "#cfe2f3"),
+ (36, 33, "Candidate units\nrules, sham idles,\nwitness-guided synthesis", "#eeeeee"),
+ (56, 33, "Verification\nfault distance with\nevents of $E^{+}$", "#cfe2f3"),
  (76, 33, "Verified bank\n$\\Sigma_{\\rm ver}(E^{+})$ and\ntransitions $G_T$", "#cfe2f3"),
  (76, 13, "Observation model\nparity features,\nexact $y=B\\beta+A\\theta$", "#fce5cd"),
- (56, 13, "Identification\nnuisance projected\n$A_\\perp$ (Props. 1-3)", "#fce5cd"),
- (36, 13, "Decision\ntests, residual monitor,\nunit selection (Props. 4-6)", "#d9ead3"),
+ (56, 13, "Identification\nnuisance projected,\nexact covariance", "#fce5cd"),
+ (36, 13, "Decision\ntests, residual monitor,\ntargeted hardening", "#d9ead3"),
 ]
 for x, y, t, col in boxes:
     ax.add_patch(FancyBboxPatch((x - 8.5, y - 6), 17, 12, boxstyle="round,pad=0.4", fc=col, ec="0.35", lw=0.7))
@@ -32,47 +32,52 @@ arr = dict(arrowstyle="->", lw=0.9, color="0.25")
 for (a_, b_) in [((44.8, 33), (47.2, 33)), ((64.8, 33), (67.2, 33)), ((67.2, 13), (64.8, 13)), ((47.2, 13), (44.8, 13))]:
     ax.annotate("", xy=b_, xytext=a_, arrowprops=arr)
 ax.annotate("", xy=(76, 19.6), xytext=(76, 26.4), arrowprops=arr)
-ax.text(86.5, 23, "switch along $G_T$\n(randomized blocks);\nrecord detectors\nand flags", fontsize=6.2, color="0.25", va="center")
+ax.text(86.5, 23, "switch along $G_T$;\nrecord detectors", fontsize=6.2, color="0.25", va="center")
 ax.annotate("", xy=(36, 26.4), xytext=(36, 19.6), arrowprops=dict(arrowstyle="->", lw=0.9, color="#cc0000"))
-ax.text(34.5, 23, "alarm: enlarge $E^{+}$,\nre-verify", fontsize=6.2, color="#cc0000", ha="right", va="center")
+ax.text(34.5, 23, "alarm: harden against\nflagged pairs, re-verify", fontsize=6.2, color="#cc0000", ha="right", va="center")
 ax.annotate("", xy=(67.2, 29), xytext=(44.8, 16), arrowprops=dict(arrowstyle="->", lw=0.9, color="#38761d", ls="--"))
 ax.text(57, 21.2, "selected working unit", fontsize=6.2, color="#38761d", ha="center", rotation=29)
-ax.text(27, 2, "Evaluation: Gate 1 bank and witnesses; Gate 2 contrasts and frontier; Gate 3 protection under drift; Gate 4 other codes.", fontsize=6.3, color="0.3")
 fig.savefig(f"{O}/Fig1_overview.pdf", bbox_inches="tight"); plt.close(fig)
 
-# ---------------- Fig 3: verified bank and frontier
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.3))
+# ---------------- Fig 3: verified bank and frontier, rule-based and augmented with synthesized units
+fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.15))
 for code in ["color", "surface"]:
-    r = J(f"e1_{code}.json"); rad = r["radii"]
-    bank = [len(r["frontier"][str(x)]["bank"]) for x in rad]
-    nid = [r["frontier"][str(x)]["n_ident"] for x in rad]
-    smin = [r["frontier"][str(x)]["smin"] for x in rad]
-    nU = len(r["U"])
-    axs[0].plot(rad, bank, "o-", color=C[code], label=L[code])
-    axs[1].plot(rad, np.array(nid) / nU, "o-", color=C[code])
+    r = J(f"e8_{code}.json"); rad = r["radii"]; nU = r["n_U"]
+    for key, ls, mk in [("frontier_rule", "--", "s"), ("frontier_all", "-", "o")]:
+        fr = [r[key][str(x)] for x in rad]
+        axs[0].plot(rad, [len(f["bank"]) for f in fr], mk + ls, ms=3, color=C[code], label=L[code] if key == "frontier_all" else None)
+        axs[1].plot(rad, [f["n_ident"] / nU for f in fr], mk + ls, ms=3, color=C[code])
+        axs[2].semilogy(rad, [f["smin"] if f["smin"] > 0 else np.nan for f in fr], mk + ls, ms=3, color=C[code])
+        best = [min([r["durations"][n] for n in f["bank"]], default=np.nan) for f in fr]
+        axs[3].plot(rad, np.array(best) / r["durations"]["ref"], mk + ls, ms=3, color=C[code])
     axs[1].axhline(r["single_ref_identifiable"] / nU, color=C[code], ls=":", lw=1)
-    axs[2].semilogy(rad, [s if s > 0 else np.nan for s in smin], "o-", color=C[code])
 axs[0].set_ylabel("verified units"); axs[1].set_ylabel("identifiable fraction of $\\mathcal{U}$")
-axs[2].set_ylabel("$\\sigma_{\\min}$ on identifiable set")
+axs[2].set_ylabel("$\\sigma_{\\min}$ on identifiable set"); axs[3].set_ylabel("shortest verified unit / reference")
 for a in axs: a.set_xlabel("radius of $E^{+}$")
-axs[0].legend(frameon=False, fontsize=6.5, loc="upper right")
-axs[1].text(2.05, 0.3, "dotted: reference\nschedule alone", fontsize=6.3)
-for a, t in zip(axs, "abc"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
-fig.tight_layout(); fig.savefig(f"{O}/Fig3_frontier.pdf"); plt.close(fig)
+axs[0].legend(frameon=False, fontsize=5.6, loc="upper right", handlelength=1.2, borderaxespad=0.1)
+axs[3].text(1.0, 1.42, "solid: with synthesis\ndashed: rules only", fontsize=5.8)
+for a, t in zip(axs, "abcd"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
+fig.tight_layout(w_pad=0.6); fig.savefig(f"{O}/Fig3_frontier.pdf"); plt.close(fig)
 
-# ---------------- Fig 4: model validation
+# ---------------- Fig 4: model validation (40 independent samples per unit)
+from scipy import stats as _st
 r = J("e2_color.json")
-fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.5))
-for name, mk in [("ref", "o"), ("ystripe-all", "s")]:
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.4))
+for name, mk, col in [("ref", "o", "#1f77b4"), ("ystripe-all", "s", "#ff7f0e")]:
     p = np.array(r[name]["pred"]); e = np.array(r[name]["emp"]); sd = np.array(r[name]["sd"])
-    axs[0].errorbar(p, e, yerr=sd, fmt=mk, ms=2, lw=0.4, alpha=0.6, label=name)
-    axs[1].hist((e - p) / sd, bins=40, histtype="step", density=True, label=f"{name}: mean {np.mean((e-p)/sd):.2f}, sd {np.std((e-p)/sd):.2f}")
+    axs[0].errorbar(p, e, yerr=sd, fmt=mk, ms=2, lw=0.4, alpha=0.6, color=col, label=name)
+    axs[1].hist(r[name]["z_mean"], bins=12, histtype="step", color=col,
+                label=f"{name}: {r[name]['z_mean_avg']:+.2f} $\\pm$ {r[name]['z_mean_se']:.2f}")
+    axs[2].hist(r[name]["chi2"], bins=12, histtype="step", density=True, color=col, label=name)
 lim = [0, max(np.max(r["ref"]["pred"]), np.max(r["ref"]["emp"])) * 1.05]
-axs[0].plot(lim, lim, "k-", lw=0.6); axs[0].set_xlabel("predicted $y_u$ (exact parity model)"); axs[0].set_ylabel("sampled $\\hat y_u$")
+axs[0].plot(lim, lim, "k-", lw=0.6); axs[0].set_xlabel("predicted $y_u$ (exact parity model)"); axs[0].set_ylabel("sampled $\\hat y_u$ (one sample)")
 axs[0].legend(frameon=False, fontsize=6.5)
-z = np.linspace(-5, 5, 200); axs[1].plot(z, np.exp(-z**2 / 2) / np.sqrt(2 * np.pi), "k:", lw=0.8)
-axs[1].set_xlabel("standardized residual"); axs[1].legend(frameon=False, fontsize=6)
-for a, t in zip(axs, "ab"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
+axs[1].axvline(0, color="k", lw=0.6); axs[1].set_xlabel("mean standardized residual of a sample"); axs[1].set_ylabel("samples"); axs[1].legend(frameon=False, fontsize=5.8, loc="upper left")
+axs[1].set_ylim(0, axs[1].get_ylim()[1] * 1.35)
+nf = r["ref"]["n_features"]; q = np.linspace(nf - 70, nf + 70, 200)
+axs[2].plot(q, _st.chi2(nf).pdf(q), "k:", lw=0.9, label=f"$\\chi^2_{{{nf}}}$")
+axs[2].set_xlabel("whitened residual statistic"); axs[2].set_ylabel("density"); axs[2].legend(frameon=False, fontsize=6)
+for a, t in zip(axs, "abc"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
 fig.tight_layout(); fig.savefig(f"{O}/Fig4_validation.pdf"); plt.close(fig)
 
 # ---------------- Fig 5: finite-sample decisions
@@ -100,11 +105,14 @@ axs[0].set_xlabel("pair index in $\\mathcal{U}$"); axs[0].set_ylabel("$\\hat\\th
 nb = np.array([x[0] for x in r["omission_norms"]]); nbb = np.array([x[1] for x in r["omission_norms"]])
 axs[1].semilogx(np.clip(nb / nbb, 1e-16, None), np.arange(len(nb)), "k.", ms=3)
 axs[1].set_xlabel("$\\|b_\\perp\\|/\\|b\\|$"); axs[1].set_ylabel("omission (sorted)")
-for lab, vals, col in [("null", r["null_rss"], "0.4"), ("visible", r["alt_rss"]["visible"], "#cc0000"), ("aliased", r["alt_rss"]["aliased"], "#1f77b4")]:
-    axs[2].plot(vals, np.full(len(vals), {"null": 0, "visible": 2, "aliased": 1}[lab]), "o", color=col, ms=3)
-axs[2].set_xscale("log"); axs[2].set_yticks([0, 1, 2]); axs[2].set_yticklabels(["null", "aliased\nomission", "visible\nomission"])
-axs[2].set_xlabel("residual statistic")
-axs[2].xaxis.set_major_locator(matplotlib.ticker.LogLocator(numticks=4)); axs[2].xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+dof = r["dof"]; zq = lambda v: (np.array(v) - dof) / np.sqrt(2 * dof)
+for lab, vals, col in [("null", r["null_Q"], "0.4"), ("visible", r["alt_Q"]["visible"], "#cc0000"), ("aliased", r["alt_Q"]["aliased"], "#1f77b4")]:
+    axs[2].plot(zq(vals), np.full(len(vals), {"null": 0, "visible": 2, "aliased": 1}[lab]), "o", color=col, ms=3, alpha=0.6)
+zt = float(zq([r["threshold_chi2_99"]])[0])
+axs[2].axvline(zt, color="k", ls=":", lw=0.8); axs[2].text(zt * 1.25, 2.25, "99% quantile", fontsize=6)
+axs[2].set_xscale("symlog", linthresh=4); axs[2].set_yticks([0, 1, 2]); axs[2].set_yticklabels(["no\nomission", "blind\nomission", "visible\nomission"])
+axs[2].set_xlabel("$(Q-\\nu)/\\sqrt{2\\nu}$"); axs[2].set_ylim(-0.5, 2.6); axs[2].set_xticks([-2, 0, 2, 10, 100, 1000]); axs[2].set_xticklabels(["$-2$", "0", "2", "10", "$10^2$", "$10^3$"])
+axs[2].xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
 for a, t in zip(axs, "abc"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
 fig.tight_layout(); fig.savefig(f"{O}/Fig6_estimation_monitoring.pdf"); plt.close(fig)
 
@@ -115,10 +123,10 @@ cols = {"fixed-ref": "#cc0000", "fixed-serialized": "#1f77b4", "uniform-switchin
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw=dict(width_ratios=[1.2, 1]))
 W = r["windows"]
 for p in pols:
-    R = np.array([[next(x["failures"] / x["elapsed"] for x in logs if x["scenario"] == "step-w4" and x["policy"] == p
+    R7 = np.array([[next(x["failures"] / x["elapsed"] for x in logs if x["scenario"] == "step-w4" and x["policy"] == p
                         and x["seed"] == s and x["window"] == w) for w in range(W)] for s in seeds])
-    axs[0].semilogy(range(W), R.mean(0), "o-" if p != "oracle" else "--", ms=2.5, lw=1, color=cols[p], label=p)
-    axs[0].fill_between(range(W), R.min(0), R.max(0), color=cols[p], alpha=0.12)
+    axs[0].semilogy(range(W), R7.mean(0), "o-" if p != "oracle" else "--", ms=2.5, lw=1, color=cols[p], label=p)
+    axs[0].fill_between(range(W), R7.min(0), R7.max(0), color=cols[p], alpha=0.12)
 axs[0].axvline(3.5, color="k", ls=":", lw=0.8); axs[0].text(3.6, 1.3e-6, "onset", fontsize=6.5)
 axs[0].set_xlabel("window (scenario step-w4)"); axs[0].set_ylabel("logical failures per unit time")
 h, l = axs[0].get_legend_handles_labels()
@@ -133,4 +141,42 @@ axs[1].set_ylabel("time-averaged failure rate")
 for a, t in zip(axs, "ab"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
 fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.legend(h, l, loc="lower center", ncol=5, frameon=False, fontsize=6.5)
 fig.savefig(f"{O}/Fig7_protection.pdf"); plt.close(fig)
+# ---------------- Fig 8: targeted hardening under a localized defect and break-even map
+r = J("e9_surface.json"); logs = r["log"]; seeds = r["seeds"]; W = r["windows"]
+pols = ["fixed-ref", "hedge-rule", "hedge-cf", "adaptive-hedge", "adaptive-targeted", "oracle-targeted"]
+names = {"fixed-ref": "reference", "hedge-rule": "rule-based hedge", "hedge-cf": "conflict-free hedge", "adaptive-hedge": "adaptive, to hedge",
+         "adaptive-targeted": "adaptive, targeted", "oracle-targeted": "oracle (privileged)"}
+cols = {"fixed-ref": "#cc0000", "hedge-rule": "#1f77b4", "hedge-cf": "#9467bd", "adaptive-hedge": "0.5", "adaptive-targeted": "#38761d", "oracle-targeted": "k"}
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.75))
+site = "data-27"
+for p in pols:
+    R_ = np.array([[next(x["failures"] / x["elapsed"] for x in logs if x["site"] == site and x["policy"] == p and x["seed"] == s and x["window"] == w)
+                    for w in range(W)] for s in seeds]) * 1e5
+    axs[0].plot(range(W), R_.mean(0), "o-" if p != "oracle-targeted" else "--", ms=2.3, lw=1, color=cols[p], label=names[p])
+    axs[0].fill_between(range(W), R_.min(0), R_.max(0), color=cols[p], alpha=0.12)
+axs[0].axvline(r["onset"] - 0.5, color="k", ls=":", lw=0.8)
+axs[0].set_xlabel("window (defect on a data qubit)"); axs[0].set_ylabel("failures per gate moment ($10^{-5}$)")
+h, l = axs[0].get_legend_handles_labels()
+sites = list(r["sites"]); xoff = np.linspace(-0.32, 0.32, len(pols))
+for i, p in enumerate(pols):
+    for k, st_ in enumerate(sites):
+        per = np.array([np.mean([x["failures"] / x["elapsed"] for x in logs if x["site"] == st_ and x["policy"] == p and x["seed"] == s]) for s in seeds]) * 1e5
+        axs[1].errorbar(k + xoff[i], per.mean(), yerr=[[max(0.0, per.mean() - per.min())], [max(0.0, per.max() - per.mean())]], fmt="o", ms=3, color=cols[p], capsize=2, lw=0.8)
+axs[1].set_xticks(range(len(sites))); axs[1].set_xticklabels(["data qubit", "auxiliary qubit"]); axs[1].set_xlabel("site of the defect"); axs[1].set_ylabel("time-averaged failure rate ($10^{-5}$)")
+g = lambda st_, lab: r["rates"][f"{site}|{st_}|{lab}"]["rate"] * 1e5
+Tc = np.linspace(0, 30, 200)
+for hedge, col in [("hedge-cf", "#9467bd"), ("hedge-rule", "#1f77b4")]:
+    for post, ls in [("targeted+probes", "-"), ("targeted", "--")]:
+        gain_c = g("clean", hedge) - g("clean", "ref+probes"); gain_p = g("exposed", hedge) - g("exposed", post)
+        loss = g("exposed", "ref+probes") - g("exposed", hedge)
+        if gain_p > 0:
+            Te = 1 + (loss - Tc * gain_c) / gain_p; axs[2].plot(Tc, np.clip(Te, 1, None), ls, color=col, lw=1)
+        else:
+            Tcs = np.linspace(0, 30, 200); Te = 1 + (Tcs * gain_c - loss) / (-gain_p); axs[2].plot(Tcs[Te >= 1], Te[Te >= 1], ls, color=col, lw=1)
+axs[2].plot([r["onset"]], [W - r["onset"]], "k*", ms=6); axs[2].set_xlim(0, 30); axs[2].set_ylim(1, 30)
+axs[2].set_xlabel("coupling-free windows"); axs[2].set_ylabel("windows with the defect")
+axs[2].text(29.5, 2.2, "adaptive, targeted is better\nabove or right of each line\nviolet: vs conflict-free hedge\nblue: vs rule-based hedge\ndashed: no probing after hardening", fontsize=5.4, ha="right", va="bottom")
+for a, t in zip(axs, "abc"): a.set_title(f"({t})", loc="left", fontsize=8, weight="bold")
+fig.tight_layout(rect=(0, 0.09, 1, 1)); fig.legend(h, l, loc="lower center", ncol=6, frameon=False, fontsize=6.2)
+fig.savefig(f"{O}/Fig8_targeted.pdf"); plt.close(fig)
 print("figures written")

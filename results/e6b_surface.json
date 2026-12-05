@@ -1,0 +1,26 @@
+{
+ "1.5": {
+  "bank": 12,
+  "tested": 143,
+  "passed": 143,
+  "failed": []
+ },
+ "2.0": {
+  "bank": 8,
+  "tested": 64,
+  "passed": 64,
+  "failed": []
+ },
+ "2.5": {
+  "bank": 8,
+  "tested": 64,
+  "passed": 64,
+  "failed": []
+ },
+ "3.0": {
+  "bank": 4,
+  "tested": 16,
+  "passed": 16,
+  "failed": []
+ }
+}

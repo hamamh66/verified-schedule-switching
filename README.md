@@ -6,12 +6,18 @@ Open-source implementation of verified schedule switching: syndrome-extraction u
 
 | Path | Purpose |
 |---|---|
-| `vss/core.py` | Schedule compilation on Stim circuits, circuit-level noise and crosstalk model (one ZZ channel per spectator pair and gate moment), fault-distance verification, exact parity model `y_u = -1/2 ln E[(-1)^{u.z}]` |
-| `vss/bank.py` | Candidate units (retiming by spatial bipartitions, sham idle insertion), verified banks, design matrices `B` (nuisance) and `A` (crosstalk), nuisance-adjusted identifiability |
-| `experiments/e1_bank_frontier.py` | Verified banks and identifiability versus the radius of the verification set |
-| `experiments/e234_identification.py` | Model validation, finite-sample decisions, estimation and residual monitoring |
-| `experiments/e5_protection.py`, `e5_merge.py` | Protection under crosstalk drift (three scenarios, five policies including a privileged oracle, ten replicates) with PyMatching decoding |
-| `experiments/e6_transitions.py` | Verification of switching between units inside a trajectory |
+| `vss/core.py` | Schedule compilation on Stim circuits, circuit-level noise and crosstalk model (one ZZ channel per spectator pair and gate moment), fault-distance verification, exact parity model `y_u = -1/2 ln E[(-1)^{u.z}]` and its closed-form feature covariance |
+| `vss/bank.py` | Rule-based candidate units (retiming by spatial bipartitions, sham idle insertion), verified banks, design matrices `B` (nuisance) and `A` (crosstalk), nuisance-adjusted identifiability |
+| `vss/synthesis.py` | Schedule synthesis: conflict-free units by colouring the gate conflict graph of each layer, and counterexample-guided units that serialize one pair per verifier witness |
+| `experiments/e1_bank_frontier.py` | Rule-based verified banks versus the radius of the verification set |
+| `experiments/e2_validation.py` | Parity model against 40 independent samples per unit |
+| `experiments/e234_identification.py` | Finite-sample decisions (run with argument `3`) |
+| `experiments/e4_monitoring_gls.py` | Estimation and residual monitoring with exact-covariance weights and chi-square thresholds |
+| `experiments/e5_protection.py`, `e5_merge.py` | Protection under drift of all nearest couplings (three scenarios, five policies including a privileged oracle, ten replicates) with PyMatching decoding |
+| `experiments/e6_transitions.py`, `e6b_synth_transitions.py` | Verification of switching between units inside a trajectory, for rule-based and synthesized units |
+| `experiments/e7_synthesis.py` | Conflict-free units: sublayers, duration and fault distance for each radius |
+| `experiments/e8_synth_frontier.py` | Verified banks and identifiability with synthesized units added |
+| `experiments/e9_targeted.py` | Targeted hardening against the identified pairs under a localized coupling defect (six policies, two defect sites, ten replicates) and stationary rates for the break-even condition |
 | `figures/` | Figure scripts and generated figures |
 | `results/` | JSON outputs of every experiment |
 
@@ -37,7 +43,7 @@ All random seeds are fixed in the scripts. Results were produced with Python 3.1
 
 ## Scope
 
-The verification criterion implemented here is preservation of the circuit-level fault distance of the reference circuit when every coupling of the declared set fires once per opportunity; it is applied to single units and to trajectories that switch between units. Composable input/output tests for flagged protocols are not implemented. The crosstalk model is stochastic, pairwise and ZZ-only.
+The verification criterion implemented here is preservation of the circuit-level fault distance of the reference circuit when every coupling of the declared set fires once per opportunity; it is applied to single units and to trajectories that switch between units. Composable input/output tests and flagged protocols are not implemented. The crosstalk model is stochastic, pairwise and ZZ-only. All circuits have code distance five; no hardware data are used.
 
 ## License
 
