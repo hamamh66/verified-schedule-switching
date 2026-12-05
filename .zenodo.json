@@ -1,8 +1,21 @@
 {
   "title": "Verified schedule switching for crosstalk identification in quantum error correction",
   "upload_type": "software",
-  "description": "Open-source implementation of verified schedule switching: syndrome-extraction units that share gates and gate order but differ in which operations overlap are verified against a declared set of crosstalk couplings, and switching between them identifies concurrency-induced ZZ couplings from detector statistics, monitors the observation model, and selects the unit used for protection. Includes the Stim-based compiler and noise model, fault-distance verification, the exact parity observation model, identification, finite-sample tests, residual monitoring, a protection-under-drift experiment with PyMatching, all result files and figure scripts.",
-  "creators": [{"name": "Hamam, Habib", "affiliation": "Université de Moncton"}],
+  "description": "Open-source implementation of verified schedule switching: syndrome-extraction units that share gates and gate order but differ in which operations overlap are verified against a declared set of crosstalk couplings, and switching between them identifies concurrency-induced ZZ couplings from detector statistics, monitors the observation model, and selects the unit used for protection. Includes the Stim-based compiler and noise model, fault-distance verification, conflict-free and counterexample-guided schedule synthesis, the exact parity observation model with its closed-form covariance, identification, finite-sample tests, residual monitoring with chi-square thresholds, protection experiments under global drift and under a localized defect with targeted hardening (PyMatching), all result files and figure scripts.",
+  "creators": [
+    {
+      "name": "Hamam, Habib",
+      "affiliation": "Université de Moncton"
+    }
+  ],
   "license": "MIT",
-  "keywords": ["quantum error correction", "crosstalk", "syndrome extraction", "noise identification", "Stim"]
+  "keywords": [
+    "quantum error correction",
+    "crosstalk",
+    "syndrome extraction",
+    "noise identification",
+    "Stim",
+    "schedule synthesis"
+  ],
+  "version": "1.2.0"
 }
